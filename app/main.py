@@ -75,6 +75,8 @@ def _find_load_more_button(driver: WebDriver) -> Optional[WebElement]:
     selectors = [
         "button.btn-primary",
         "a.btn-primary",
+        "button.btn-default",
+        "a.btn-default",
         "button[class*='more']",
         "a[class*='more']",
     ]
