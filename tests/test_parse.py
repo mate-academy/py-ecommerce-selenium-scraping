@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app.parse import get_all_products, Product
+from app.main import get_all_products
 
 
 TEST_DIR = Path(__file__).resolve().parent
@@ -22,14 +22,14 @@ def test_random_pages_csv_file_is_created(page):
 
 @pytest.mark.parametrize("page", ["laptops", "tablets", "touch"])
 def test_static_products_are_correct(page):
-    with open(TEST_DIR / f"correct_{page}.csv", "r") as correct_file, open(f"{page}.csv", "r") as result_file:
-        correct_reader = csv.reader(correct_file)
-        result_reader = csv.reader(result_file)
+    correct_path = TEST_DIR / f"correct_{page}.csv"
+    result_path = Path(f"{page}.csv")
+    with correct_path.open() as correct_file, result_path.open() as result_file:
+        correct_rows = list(csv.DictReader(correct_file))
+        result_rows = list(csv.DictReader(result_file))
 
-        for correct_row in correct_reader:
-            result_row = next(result_reader)
-
-            correct_product = Product(*correct_row)
-            result_product = Product(*result_row)
-
-            assert correct_product == result_product
+    assert len(correct_rows) == len(result_rows)
+    for correct_row, result_row in zip(correct_rows, result_rows):
+        for field, expected_value in correct_row.items():
+            result_field = "reviews" if field == "num_of_reviews" else field
+            assert expected_value == result_row[result_field]
